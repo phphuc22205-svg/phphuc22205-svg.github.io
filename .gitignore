@@ -1,0 +1,13 @@
+# Local backups & planning docs (do not publish)
+_backup_old/
+docs/
+
+# Unused legacy videos & thumbnails
+assets/videos/motion-aperol.mp4
+assets/videos/motion-phuc-intro.mp4
+assets/thumbnails/motion-aperol.jpg
+assets/thumbnails/motion-phuc-intro.jpg
+
+# OS junk
+.DS_Store
+Thumbs.db

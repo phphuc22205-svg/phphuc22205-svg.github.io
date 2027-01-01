@@ -1,0 +1,866 @@
+/* ==========================================================================
+   DESKTOP OS SHELL (>= 1024px)
+   Engineering grid wallpaper, draggable folders, frosted windows, Dock,
+   Spotlight search & custom arrow cursor.
+   ========================================================================== */
+
+.desktop-shell {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  .desktop-shell {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: var(--desktop-bg);
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* 100x100 Engineering Grid + Crosshair Wallpaper */
+  .desktop-wallpaper {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-size: 100px 100px;
+    background-position: center center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M 25 0 V 100 M 50 0 V 100 M 75 0 V 100 M 0 25 H 100 M 0 50 H 100 M 0 75 H 100' stroke='rgba(171,171,171,0.08)' stroke-width='1' fill='none'/%3E%3Cpath d='M 0 0 V 100 M 0 0 H 100' stroke='rgba(171,171,171,0.14)' stroke-width='1' fill='none'/%3E%3Cpath d='M 50 45 V 55 M 45 50 H 55' stroke='rgba(171,171,171,0.42)' stroke-width='1.2' stroke-linecap='square'/%3E%3C/svg%3E");
+  }
+
+  :root[data-theme="light"] .desktop-wallpaper {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cpath d='M 25 0 V 100 M 50 0 V 100 M 75 0 V 100 M 0 25 H 100 M 0 50 H 100 M 0 75 H 100' stroke='rgba(0,0,0,0.045)' stroke-width='1' fill='none'/%3E%3Cpath d='M 0 0 V 100 M 0 0 H 100' stroke='rgba(0,0,0,0.075)' stroke-width='1' fill='none'/%3E%3Cpath d='M 50 45 V 55 M 45 50 H 55' stroke='rgba(0,0,0,0.32)' stroke-width='1.2' stroke-linecap='square'/%3E%3C/svg%3E");
+  }
+
+  /* Subtle top-left & top-right ambient desktop status */
+  .desktop-topbar {
+    position: absolute;
+    top: 16px;
+    left: 22px;
+    right: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 2;
+    color: var(--muted);
+  }
+
+  .desktop-topbar__brand {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #ababab;
+    opacity: 0.94;
+  }
+
+  :root[data-theme="light"] .desktop-topbar__brand {
+    color: #2d2d2d;
+  }
+
+  .desktop-topbar__logo {
+    width: 34px;
+    height: 34px;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.24));
+  }
+
+  :root[data-theme="light"] .desktop-topbar__logo {
+    filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.1));
+  }
+
+  .desktop-topbar__pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  /* Centered interactive mascot emblem (eyes follow cursor) */
+  .desktop-emblem {
+    position: absolute;
+    top: 47%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    color: #ababab;
+    opacity: 0.94;
+    will-change: translate;
+  }
+
+  :root[data-theme="light"] .desktop-emblem {
+    color: #2d2d2d;
+  }
+
+  .js-owl-eyes .js-pupil {
+    will-change: transform;
+  }
+
+  .desktop-emblem__svg {
+    width: clamp(262px, 25.3vw, 358px);
+    height: clamp(262px, 25.3vw, 358px);
+    filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.38));
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  :root[data-theme="light"] .desktop-emblem__svg {
+    filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.14));
+  }
+
+  .desktop-emblem__hint {
+    color: var(--muted);
+    opacity: 0.72;
+    text-align: center;
+  }
+
+  /* ========================================================================
+     DRAGGABLE MACOS DESKTOP FOLDERS (.dicon)
+     ======================================================================== */
+  .desktop-icons {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
+    pointer-events: none;
+  }
+
+  .dicon {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 112px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 9px;
+    padding: 8px 6px;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    pointer-events: auto;
+    transform: translate3d(var(--x, 40px), var(--y, 40px), 0);
+    transition: filter 0.2s ease;
+    touch-action: none;
+    will-change: translate;
+  }
+
+  .dicon.is-dragging {
+    z-index: 60;
+    cursor: grabbing;
+  }
+
+  .dicon__folder {
+    position: relative;
+    width: 82px;
+    height: 66px;
+    transition: transform 0.25s var(--ease-spring);
+  }
+
+  .dicon:hover .dicon__folder {
+    transform: translateY(-4px) scale(1.04);
+  }
+
+  .dicon:active .dicon__folder,
+  .dicon.is-dragging .dicon__folder {
+    transform: scale(0.97);
+  }
+
+  /* Layered macOS Blue Folder */
+  .folder-back {
+    position: absolute;
+    inset: 8px 0 0 0;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #4cb4ff 0%, #2b87e8 100%);
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38);
+  }
+
+  .folder-back::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 0;
+    width: 34px;
+    height: 12px;
+    border-radius: 6px 8px 0 0;
+    background: linear-gradient(180deg, #5cc0ff 0%, #4cb4ff 100%);
+  }
+
+  /* Miniature preview cards peeking out of folder */
+  .folder-sheets {
+    position: absolute;
+    left: 9px;
+    right: 9px;
+    top: 1px;
+    height: 36px;
+    pointer-events: none;
+  }
+
+  .folder-sheet {
+    position: absolute;
+    width: 34px;
+    height: 28px;
+    border-radius: 4px;
+    border: 1px solid rgba(0, 0, 0, 0.22);
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.24);
+    transition: transform 0.28s var(--ease-spring);
+  }
+
+  .folder-sheet--a {
+    left: 4px;
+    top: 4px;
+    transform: rotate(-8deg);
+    background: linear-gradient(135deg, #16161a 0%, #3b3b44 100%);
+  }
+
+  .folder-sheet--b {
+    right: 4px;
+    top: 2px;
+    transform: rotate(7deg);
+    background: linear-gradient(135deg, #ffffff 0%, #dcdce4 100%);
+  }
+
+  .folder-sheet--c {
+    left: 16px;
+    top: 0;
+    transform: rotate(-1deg);
+    background: linear-gradient(135deg, #ff6a45 0%, #7c3aed 100%);
+  }
+
+  .dicon:hover .folder-sheet--a { transform: translate(-3px, -5px) rotate(-13deg); }
+  .dicon:hover .folder-sheet--b { transform: translate(3px, -6px) rotate(12deg); }
+  .dicon:hover .folder-sheet--c { transform: translate(0, -8px) rotate(0deg); }
+
+  .folder-front {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 48px;
+    border-radius: 6px 6px 10px 10px;
+    background: linear-gradient(180deg, #74ccff 0%, #3f9ef7 42%, #2079df 100%);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.2);
+  }
+
+  .dicon__label {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 5px;
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: rgba(74, 74, 74, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+  }
+
+  :root[data-theme="light"] .dicon__label {
+    background: rgba(255, 255, 255, 0.72);
+    color: #000000;
+  }
+
+  .dicon:hover .dicon__label,
+  .dicon.is-open .dicon__label {
+    background: var(--pill-red);
+    color: #ffffff;
+  }
+
+  :root[data-theme="dark"] .dicon:hover .dicon__label,
+  :root[data-theme="dark"] .dicon.is-open .dicon__label {
+    background: #ababab;
+    color: #2d2d2d;
+  }
+
+  /* ========================================================================
+     FLOATING FROSTED-GLASS OS WINDOWS (.os-window)
+     ======================================================================== */
+  .windows-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  .os-window {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    border: 1px solid var(--win-border);
+    background: var(--paper);
+    box-shadow: var(--win-shadow-inactive);
+    overflow: hidden;
+    pointer-events: auto;
+    user-select: text;
+    transform-origin: center center;
+    transition:
+      box-shadow 0.22s ease,
+      border-color 0.22s ease,
+      opacity 0.22s var(--ease-out),
+      transform 0.26s var(--ease-spring);
+  }
+
+  .os-window.is-active {
+    border-color: var(--win-border-active);
+    box-shadow: var(--win-shadow);
+  }
+
+  .os-window.is-dragging,
+  .os-window.is-resizing {
+    transition: none !important;
+    user-select: none;
+  }
+
+  .os-window.is-minimized {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(44px) scale(0.86);
+  }
+
+  .os-window.is-closed {
+    display: none;
+  }
+
+  .os-window.is-maximized {
+    border-radius: 14px;
+  }
+
+  /* Frosted macOS Titlebar */
+  .win__bar {
+    position: relative;
+    height: 40px;
+    flex: 0 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(22px) saturate(1.8);
+    -webkit-backdrop-filter: blur(22px) saturate(1.8);
+    border-bottom: 1px solid var(--rule-faint);
+    cursor: grab;
+    user-select: none;
+    z-index: 5;
+  }
+
+  .os-window.is-dragging .win__bar {
+    cursor: grabbing;
+  }
+
+  .win__lights {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 2;
+  }
+
+  .win__light {
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 900;
+    line-height: 1;
+    color: transparent;
+    cursor: pointer;
+    transition: transform 0.15s ease, color 0.15s ease, filter 0.15s ease;
+  }
+
+  .win__lights:hover .win__light {
+    color: rgba(0, 0, 0, 0.7);
+  }
+
+  .win__light:hover {
+    transform: scale(1.1);
+    filter: brightness(1.06);
+  }
+
+  .win__light--close { background: #ff5f57; }
+  .win__light--min { background: #febc2e; }
+  .win__light--max { background: #28c840; }
+
+  .win__title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0.92;
+  }
+
+  .win__bar-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    z-index: 2;
+  }
+
+  /* Scrollable Container-Queried Window Content */
+  .win__scroll {
+    position: relative;
+    flex: 1 1 auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: var(--paper);
+    container-type: inline-size;
+    container-name: win;
+    overscroll-behavior: contain;
+  }
+
+  .win__scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  .win__scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .win__scroll::-webkit-scrollbar-thumb {
+    background: var(--rule-subtle);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  .win__scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--muted);
+    background-clip: content-box;
+  }
+
+  /* 8-Directional Resize Handles */
+  .win__rz {
+    position: absolute;
+    z-index: 12;
+  }
+
+  .win__rz--n { top: -3px; left: 10px; right: 10px; height: 7px; cursor: ns-resize; }
+  .win__rz--s { bottom: -3px; left: 10px; right: 10px; height: 7px; cursor: ns-resize; }
+  .win__rz--e { right: -3px; top: 10px; bottom: 10px; width: 7px; cursor: ew-resize; }
+  .win__rz--w { left: -3px; top: 10px; bottom: 10px; width: 7px; cursor: ew-resize; }
+  .win__rz--nw { top: -4px; left: -4px; width: 14px; height: 14px; cursor: nwse-resize; }
+  .win__rz--ne { top: -4px; right: -4px; width: 14px; height: 14px; cursor: nesw-resize; }
+  .win__rz--sw { bottom: -4px; left: -4px; width: 14px; height: 14px; cursor: nesw-resize; }
+  .win__rz--se { bottom: -4px; right: -4px; width: 14px; height: 14px; cursor: nwse-resize; }
+
+  /* ========================================================================
+     BOTTOM FROSTED-GLASS MACOS DOCK (.dock)
+     ======================================================================== */
+  .dock-wrap {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 900;
+    pointer-events: none;
+  }
+
+  .dock {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border-radius: 22px;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(24px) saturate(1.9);
+    -webkit-backdrop-filter: blur(24px) saturate(1.9);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 18px 46px rgba(0, 0, 0, 0.42);
+    pointer-events: auto;
+  }
+
+  .dock__sep {
+    width: 1px;
+    height: 28px;
+    margin: 0 3px;
+    background: var(--rule-subtle);
+  }
+
+  .dock__btn {
+    position: relative;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background: rgba(107, 107, 107, 0.24);
+    color: var(--ink);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition:
+      transform 0.24s var(--ease-spring),
+      background-color 0.2s ease,
+      border-color 0.2s ease;
+  }
+
+  :root[data-theme="light"] .dock__btn {
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  .dock__btn:hover {
+    transform: translateY(-6px) scale(1.1);
+    background: rgba(139, 139, 139, 0.36);
+    border-color: var(--glass-border);
+  }
+
+  :root[data-theme="light"] .dock__btn:hover {
+    background: rgba(0, 0, 0, 0.1);
+  }
+
+  .dock__btn:active {
+    transform: translateY(-2px) scale(0.98);
+  }
+
+  .dock__btn--lang {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+
+  .dock__btn--accent,
+  :root[data-theme="light"] .dock__btn--accent {
+    background: var(--accent);
+    color: #ffffff;
+    border-color: transparent;
+  }
+
+  .dock__btn--accent:hover,
+  :root[data-theme="light"] .dock__btn--accent:hover {
+    background: var(--hl);
+    color: #ffffff;
+  }
+
+  .dock__btn svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  /* Active/minimized dot under app buttons */
+  .dock__dot {
+    position: absolute;
+    bottom: -4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: transparent;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .dock__btn.is-open .dock__dot {
+    background: var(--ink);
+  }
+
+  .dock__btn.is-minimized .dock__dot {
+    background: var(--accent);
+    transform: translateX(-50%) scale(1.25);
+  }
+
+  /* Floating tooltip above Dock item */
+  .dock__tip {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    transform: translate(-50%, 6px);
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35);
+    transition: opacity 0.16s ease, transform 0.2s var(--ease-out);
+  }
+
+  .dock__btn:hover .dock__tip {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+/* ==========================================================================
+   SPOTLIGHT COMMAND PALETTE
+   ========================================================================== */
+.spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 18px 24px;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+
+.spotlight.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.spotlight__panel {
+  width: 100%;
+  max-width: 580px;
+  border-radius: 20px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(28px) saturate(1.9);
+  -webkit-backdrop-filter: blur(28px) saturate(1.9);
+  box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+  transform: translateY(-10px) scale(0.97);
+  transition: transform 0.24s var(--ease-spring);
+}
+
+.spotlight.is-open .spotlight__panel {
+  transform: translateY(0) scale(1);
+}
+
+.spotlight__input-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--rule-subtle);
+}
+
+.spotlight__input {
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 500;
+  outline: none;
+}
+
+.spotlight__input::placeholder {
+  color: var(--muted);
+}
+
+.spotlight__kbd {
+  padding: 3px 7px;
+  border-radius: 6px;
+  border: 1px solid var(--rule-subtle);
+  color: var(--muted);
+}
+
+.spotlight__results {
+  max-height: 54vh;
+  overflow-y: auto;
+  padding: 8px;
+}
+
+.spot__group-label {
+  padding: 10px 10px 6px;
+  color: var(--muted);
+}
+
+.spot__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+
+.spot__item:hover,
+.spot__item.is-selected {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+:root[data-theme="light"] .spot__item:hover,
+:root[data-theme="light"] .spot__item.is-selected {
+  background: rgba(0, 0, 0, 0.08);
+}
+
+.spot__item-title {
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.spot__item-sub {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.spot__item-badge {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.spot__empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* ==========================================================================
+   CLICK INK-DROPLET RADIAL BURST CANVAS
+   ========================================================================== */
+.click-burst {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9990;
+  pointer-events: none;
+  display: none;
+}
+
+html.off-swag .click-burst {
+  display: none !important;
+}
+
+/* ==========================================================================
+   CUSTOM GEOMETRIC DART CURSOR (Desktop Fine Pointer Only)
+   ========================================================================== */
+.custom-cursor {
+  display: none;
+}
+
+@media (min-width: 1024px) and (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor *:not(.win__rz):not(textarea):not(input):not(iframe):not(video) {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor input[type="range"] {
+    cursor: none !important;
+  }
+
+  html.has-custom-cursor .custom-cursor {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    width: 32px;
+    height: 32px;
+    margin: -3px 0 0 -3px;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform;
+    transform: translate3d(-100px, -100px, 0);
+    transition: opacity 0.14s ease;
+  }
+
+  html.has-custom-cursor .custom-cursor[data-show="true"] {
+    opacity: 1;
+  }
+
+  .custom-cursor svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    transform-origin: 9.5% 9.5%;
+    transition: transform 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
+    filter: drop-shadow(0 1px 1.8px rgba(0, 0, 0, 0.3));
+  }
+
+  .custom-cursor path {
+    stroke-linejoin: round;
+    transition: fill 0.12s ease, stroke 0.12s ease;
+  }
+
+  .custom-cursor__edge {
+    fill: var(--paper);
+    stroke: var(--paper);
+    stroke-width: 84;
+  }
+
+  .custom-cursor__fill {
+    fill: var(--ink);
+    stroke: var(--ink);
+    stroke-width: 44;
+  }
+
+  .custom-cursor[data-state="hover"] svg {
+    transform: scale(1.15);
+  }
+
+  .custom-cursor[data-state="press"] svg {
+    transform: scale(0.8);
+    transition-duration: 0.08s;
+  }
+
+  .custom-cursor[data-state="press-hover"] svg {
+    transform: scale(0.9);
+    transition-duration: 0.08s;
+  }
+
+  /* High-contrast white-on-black cursor over blue desktop folders in both themes */
+  .custom-cursor[data-on="folder"] .custom-cursor__edge {
+    fill: #000000;
+    stroke: #000000;
+  }
+
+  .custom-cursor[data-on="folder"] .custom-cursor__fill {
+    fill: #ffffff;
+    stroke: #ffffff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .custom-cursor svg {
+      transition: none;
+    }
+  }
+}
